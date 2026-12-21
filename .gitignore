@@ -1,1 +1,16 @@
+# Python virtual environment
 .venv/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Assistant / agent context files (kept local, never pushed)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+AGENTS.md
