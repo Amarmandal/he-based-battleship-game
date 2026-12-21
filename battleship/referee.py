@@ -15,6 +15,7 @@ in milestone 5 it will be a network connection with the same methods.
 from dataclasses import dataclass
 
 from battleship.board import TOTAL_SHIP_CELLS, is_in_bounds
+from battleship.coordinates import format_coordinate
 from battleship.verifiable import verify_decryption
 
 HIT = "HIT"
@@ -97,7 +98,7 @@ class Referee:
         if not is_in_bounds(row, col):
             raise InvalidGuess(f"({row}, {col}) is not on the board")
         if (row, col) in self.guessed[attacker_name]:
-            raise InvalidGuess(f"{attacker_name} already guessed ({row}, {col})")
+            raise InvalidGuess(f"you already fired at {format_coordinate(row, col)}")
 
         # 2. Evaluate the guess on the defender's ENCRYPTED board.
         defender = self.opponent
@@ -116,7 +117,7 @@ class Referee:
         else:
             outcome = MISS
             self.misses[attacker_name].add((row, col))
-        self.log.append(f"{attacker_name} fires at ({row}, {col}): {outcome}")
+        self.log.append(f"{attacker_name} fires at {format_coordinate(row, col)}: {outcome}")
 
         # 5. Win immediately on the 16th unique hit; otherwise pass the turn.
         if len(self.hits[attacker_name]) == TOTAL_SHIP_CELLS:
