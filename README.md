@@ -26,7 +26,43 @@ uv run pytest
 
 ## Playing the game
 
-_TODO (milestone 5): start the Referee and two players in three terminals._
+Open **three terminals** in the project folder.
+
+```bash
+# Terminal 1: the Referee (holds no private keys)
+uv run python -m battleship.referee_server
+
+# Terminal 2: the first player (moves first)
+uv run python -m battleship.player_client --name Alice
+
+# Terminal 3: the second player
+uv run python -m battleship.player_client --name Bob
+```
+
+Each player sees their own randomly placed fleet, then types targets such as `D8`
+(rows A–J, columns 1–10). Encrypting a board with 2048-bit keys takes a few seconds.
+Options: `--host` / `--port` (default `127.0.0.1:5050`), and `--key-bits` on the client
+(e.g. `--key-bits 512` for a quick demo; real games use 2048).
+
+### Network protocol
+
+TCP carries one JSON object per line. Big numbers (keys, ciphertexts, proofs) are sent
+as decimal strings.
+
+| Direction | Message | Contents |
+|---|---|---|
+| player → Referee | `HELLO` | name, public key `n`, 100 ciphertexts |
+| Referee → player | `WELCOME` | registration confirmed |
+| Referee → player | `DECRYPT_REQUEST` | one ciphertext (sum check or a guess on this player's board) |
+| player → Referee | `DECRYPTION_PROOF` | value `m`, randomness `r` |
+| Referee → player | `YOUR_TURN` / `WAIT` | whose turn it is |
+| player → Referee | `GUESS` | row, col |
+| Referee → player | `ERROR` | why a guess was rejected (the turn is kept) |
+| Referee → both | `RESULT` | attacker, cell, HIT/MISS, winner |
+| Referee → both | `GAME_OVER` | winner, or why the game stopped |
+
+The Referee identifies a guesser by **which connection** a message arrives on, not by a
+name inside the message, and only reads a guess from the player whose turn it is.
 
 ## Game rules
 

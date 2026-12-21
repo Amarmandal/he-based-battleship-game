@@ -110,7 +110,7 @@ def test_repeated_guess_is_rejected_and_turn_is_kept(referee):
     referee.guess("Alice", 4, 4)
     referee.guess("Bob", 0, 0)
 
-    with pytest.raises(InvalidGuess, match="already guessed"):
+    with pytest.raises(InvalidGuess, match="already fired"):
         referee.guess("Alice", 4, 4)
 
     assert referee.current_player.name == "Alice"
