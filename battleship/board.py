@@ -126,7 +126,7 @@ class Board:
     """One player's plaintext board: the fleet plus a 10x10 grid of 0s and 1s.
 
     grid[row][col] is 1 if a ship covers that cell, otherwise 0.
-    This 0/1 grid is exactly what gets encrypted, cell by cell, in milestone 2.
+    This 0/1 grid is exactly what gets encrypted, cell by cell (see he_board.py).
     """
 
     def __init__(self, ships: list[Ship]):

@@ -1,12 +1,10 @@
 # Homomorphic Battleship
 
-A two-player, console-based Battleship game where each player's board is protected
-with **Paillier homomorphic encryption** (via the [`phe`](https://pypi.org/project/phe/) library).
-A Referee checks every guess on the *encrypted* board, so it never sees where the ships are.
+Two-player console Battleship where each board is encrypted with **Paillier** homomorphic
+encryption ([`phe`](https://pypi.org/project/phe/), 2048-bit keys). A Referee answers every
+guess using only ciphertexts, so it never learns where the ships are.
 
-> 🚧 Work in progress. Sections marked _TODO_ are filled in as milestones land.
-
-## Installation
+## Install
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.11+.
 
@@ -16,194 +14,157 @@ cd he-based-battleship-game
 uv sync
 ```
 
-`uv sync` creates `.venv/` and installs the exact versions pinned in `uv.lock`.
-
-## Running the tests
+## Test
 
 ```bash
 uv run pytest
 ```
 
-## Playing the game
+## Play
 
-Open **three terminals** in the project folder.
-
-```bash
-# Terminal 1: the Referee (holds no private keys)
-uv run python -m battleship.referee_server
-
-# Terminal 2: the first player (moves first)
-uv run python -m battleship.player_client --name Alice
-
-# Terminal 3: the second player
-uv run python -m battleship.player_client --name Bob
-```
-
-Each player is shown a randomly placed fleet and can keep it (`y` / Enter) or reshuffle
-(`r`). Only then is the board encrypted (a few seconds with 2048-bit keys) and sent to
-the Referee. Players then type targets such as `D8` (rows A–J, columns 1–10).
-
-After every shot each player sees two grids side by side:
-
-- **Your fleet:** `#` your ships, `X` your ships that were hit, `o` the opponent's misses.
-- **Opponent's waters (fog of war):** `~` unknown, `X` your hits, `o` your misses.
-  This grid is built only from the public HIT/MISS results, so it never shows more than
-  the rules allow.
-
-Colors are used in a real terminal and switched off automatically when output is
-redirected to a file or the `NO_COLOR` environment variable is set.
-
-### Crypto x-ray (what the Referee actually sees)
-
-Start the Referee with `--xray` to see both encrypted boards exactly as the Referee
-stores them (the first 6 digits of every ciphertext), redrawn after every turn:
+Three terminals, three processes:
 
 ```bash
-uv run python -m battleship.referee_server --xray
+uv run python -m battleship.referee_server              # terminal 1 (add --xray to see what it holds)
+uv run python -m battleship.player_client --name Alice  # terminal 2, moves first
+uv run python -m battleship.player_client --name Bob    # terminal 3
 ```
 
-```text
-CRYPTO X-RAY · what the Referee holds (first 6 digits of each ciphertext)
+Each player keeps (`y`) or reshuffles (`r`) a random fleet, then types targets like `D8`.
+Defaults: `127.0.0.1:5050` (`--host`, `--port`); `--key-bits 512` gives a quick demo game.
 
-Bob's encrypted board   sum check: 16 ✔ verified
-          1      2      3      4      5      6      7      8      9     10
-  A  800076 826646 263651 905879 435746 228782 863156 595186 250378 821012
-  B X706442 631574 185993 772271 348056 436275 411218 896655 267483 689145
-  ...
-Last shot   Alice → B1   stored 706442… × Enc(0) = sent 805152…   proof ✔
-```
+A single-process demo is also available: `uv run python -m battleship.simulate --key-bits 512`.
 
-- Ship cells (`Enc(1)`) and water cells (`Enc(0)`) look alike: without the private key
-  there is no way to tell them apart.
-- A guess never changes a stored ciphertext. The Referee sends a **new**, rerandomized
-  ciphertext (`stored × Enc(0)`), so fired cells are only **highlighted** (red = hit,
-  grey = miss; the last shot gets a solid highlight: red for a hit, light for a miss). In plain-text output they are marked `X` / `o`.
-- Every decryption proof is checked (`proof ✔`).
+## Rules
 
-The x-ray shows only what the Referee already holds, plus the public guesses and results,
-so it reveals nothing new. When the output is redirected to a file it prints the full
-view at the start and the end, and one "Last shot" line per turn in between.
-
-### Network protocol
-
-TCP carries one JSON object per line. Big numbers (keys, ciphertexts, proofs) are sent
-as decimal strings.
-
-| Direction | Message | Contents |
-|---|---|---|
-| player → Referee | `HELLO` | name, public key `n`, 100 ciphertexts |
-| Referee → player | `WELCOME` | registration confirmed |
-| Referee → player | `DECRYPT_REQUEST` | one ciphertext (sum check or a guess on this player's board) |
-| player → Referee | `DECRYPTION_PROOF` | value `m`, randomness `r` |
-| Referee → player | `YOUR_TURN` / `WAIT` | whose turn it is |
-| player → Referee | `GUESS` | row, col |
-| Referee → player | `ERROR` | why a guess was rejected (the turn is kept) |
-| Referee → both | `RESULT` | attacker, cell, HIT/MISS, winner |
-| Referee → both | `GAME_OVER` | winner, or why the game stopped |
-
-The Referee identifies a guesser by **which connection** a message arrives on, not by a
-name inside the message, and only reads a guess from the player whose turn it is.
-
-## Game rules
-
-- Each player has their own **10×10 board**.
-- The fleet is **five ships of length 5, 4, 3, 2 and 2** (16 ship cells in total).
-- Ships are **straight** (horizontal or vertical), **fully on the board** and **never overlap**.
-  Ships may touch each other.
-- Fleets are placed **randomly** using the operating system's secure randomness
-  (`random.SystemRandom`), and checked against the rules before the board is encrypted.
-  The player sees their own fleet; nobody else does.
-- Players take turns guessing one cell of the opponent's board and learn only **HIT** or **MISS**.
-- The first player to hit all **16** ship cells of the opponent wins.
+- 10×10 board per player; fleet of 5, 4, 3, 2, 2 (16 ship cells).
+- Ships are straight, fully on the board and never overlap (touching is allowed).
+- Fleets are placed with secure randomness (`random.SystemRandom`) and validated before encryption.
+- Players alternate turns. A guess reveals only HIT or MISS.
+- Off-board and repeated guesses are rejected without using up the turn.
+- The first player to hit all 16 opponent ship cells wins immediately.
 
 ## Design
 
 | Module | Role |
 |---|---|
-| `board.py` | Plaintext board, fleet rules, secure random placement |
-| `he_board.py` | Paillier keys, encrypted board, sum check, rerandomized hit evaluation |
-| `verifiable.py` | Owner proves a decryption `(m, r)`; Referee checks it with the public key |
-| `player.py` | Holds one player's plaintext board and private key; answers decryption requests |
-| `referee.py` | Game engine: turns, guess validation, hit/miss records, winner; public keys and ciphertexts only |
-| `simulate.py` | Local, single-process simulation of a full game |
+| `board.py` | Plaintext board, fleet validation, random placement |
+| `he_board.py` | Keys, encrypted board, sum check, rerandomized hit evaluation |
+| `verifiable.py` | Decryption proofs `(m, r)` and their public-key check |
+| `player.py` | A player's plaintext board and private key |
+| `referee.py` | Game engine: turns, validation, records, winner (ciphertexts only) |
+| `protocol.py` | JSON-lines messages and serialization |
+| `referee_server.py`, `player_client.py` | The three networked processes |
+| `console_ui.py`, `xray.py` | Player grids (fog of war) and the Referee's x-ray view |
 
-**One turn (Alice attacks Bob):**
-
-1. The Referee rejects the guess, *without consuming the turn*, if the game is over,
-   it is not Alice's turn, the cell is off the board, or Alice already guessed it.
-2. The Referee computes `c = EncBob[row][col] · EncBob(0)` (rerandomized).
-3. Bob decrypts `c` and returns `(m, r)`; the Referee verifies `Enc(m, r) == c`.
-4. The Referee records HIT (`m = 1`) or MISS (`m = 0`) and announces only that.
-5. On Alice's 16th unique hit she wins immediately; otherwise the turn passes to Bob.
-
-**Local simulation.** `uv run python -m battleship.simulate` plays a full game between
-two computer players (add `--key-bits 512` for a fast demo). All parties run in one
-Python process and share memory, so the simulation is **not a secure boundary**; it only
-demonstrates that the game logic and cryptography work together.
+**One turn (Alice attacks Bob):** the Referee validates the guess, computes
+`c = EncBob[cell] · EncBob(0)`, Bob decrypts `c` and returns `(m, r)`, the Referee verifies
+`Enc(m, r) = c`, then announces HIT (`m = 1`) or MISS (`m = 0`).
 
 ## Cryptographic protocol
 
-We use the **Paillier** cryptosystem (`phe`, 2048-bit keys). Each player generates
-their own key pair; the private key never leaves that player's process.
-
-Paillier is **additively homomorphic**:
-
-| Operation on ciphertexts | Effect on plaintexts | Used for |
+| HE operation | Effect | Used for |
 |---|---|---|
-| `Enc(a) · Enc(b) mod n²` | `a + b` | sum check, rerandomization |
-| `Enc(a)^k mod n²` | `k · a` | (not needed by the core protocol) |
+| `Enc(a) · Enc(b) mod n²` | `Enc(a + b)` | sum check, rerandomization |
 
-**1. Board encryption (owner).** The 10×10 board is a grid of 0 (water) and 1 (ship).
-The owner encrypts every cell separately with a fresh random `r`, giving 100 ciphertexts.
-Because encryption is randomized, all 100 ciphertexts look different and unrelated,
-even though 84 of them encrypt 0.
+1. **Board encryption (owner).** Each of the 100 cells (0 = water, 1 = ship) is encrypted
+   separately with fresh randomness, so all ciphertexts look unrelated.
+2. **Sum check (Referee).** The product of all 100 ciphertexts is `Enc(Σ cells)`. The owner
+   decrypts it with a proof, and the Referee checks that the result is 16.
+3. **Hit evaluation (Referee).** `Enc(b) · Enc(0)` is a fresh-looking `Enc(b)`. Only this
+   rerandomized ciphertext is decrypted. The board is never decrypted as a whole.
+4. **Verifiable decryption.** The owner returns `m` and the randomness `r` inside `c`,
+   recovered with the private key (`r = (c · (1+n)^(−m) mod n)^(n⁻¹ mod φ(n)) mod n`,
+   the same idea as RSA decryption with `e = n`). The Referee recomputes
+   `(1+n)^m · rⁿ mod n²` with the public key. Paillier encryption is one-to-one,
+   so a false `m` is always detected.
 
-**2. Sum check (Referee + owner).** The Referee multiplies all 100 ciphertexts,
-which gives `Enc(Σ cells)` without decrypting anything. The owner decrypts it and the
-Referee checks the result is **16**. This detects a corrupted or wrongly built encrypted
-board. It cannot prove that every cell is 0 or 1 (that would need multiplying two
-ciphertexts, which Paillier cannot do).
+## Network protocol
 
-*Alternative considered:* a masked zero-test, `Enc(k · (Σ − 16))` with random `k`,
-would reveal only "equal or not". We do not use it because the decryptor is the board
-owner, who already knows the sum, so masking would hide nothing.
+One JSON object per line over TCP. Big numbers are sent as decimal strings.
 
-**3. Hit evaluation (Referee).** For a guess `(row, col)` the Referee takes the stored
-ciphertext and adds a fresh `Enc(0)`:
-`Enc(b) · Enc(0) = Enc(b)` with new randomness (**rerandomization**). The value is
-unchanged but the ciphertext cannot be linked to the stored one. The owner decrypts
-it: 1 = HIT, 0 = MISS. The whole board is never decrypted.
+| Direction | Message | Contents |
+|---|---|---|
+| player → Referee | `HELLO` | name, public key `n`, 100 ciphertexts |
+| Referee → player | `WELCOME` | registration confirmed |
+| Referee → player | `DECRYPT_REQUEST` | one ciphertext |
+| player → Referee | `DECRYPTION_PROOF` | `m`, `r` |
+| Referee → player | `YOUR_TURN` / `WAIT` | whose turn it is |
+| player → Referee | `GUESS` | row, col |
+| Referee → player | `ERROR` | reason a guess was rejected (turn kept) |
+| Referee → both | `RESULT` | attacker, cell, HIT/MISS, winner |
+| Referee → both | `GAME_OVER` | winner or reason |
 
-**4. Verifiable decryption (owner proves, Referee checks).** Only the owner can decrypt,
-so without extra care the Referee would have to trust the owner's word. Instead, every
-decryption (each guess result and the sum check) comes with a proof:
-
-1. The owner decrypts `c` to get `m`, then recovers the randomness `r` inside `c`:
-   - strip the message: `c · ((1+n)^m)⁻¹ mod n² = rⁿ mod n²`
-   - reduce mod `n` and take the n-th root with `d = n⁻¹ mod φ(n)`: `r = (rⁿ)ᵈ mod n`
-     (the same idea as RSA decryption with exponent `e = n`; it needs the secret `φ(n)`).
-2. The owner sends `(m, r)` to the Referee.
-3. The Referee recomputes `(1+n)^m · rⁿ mod n²` with the **public key** and accepts only
-   if it equals `c`.
-
-Paillier encryption is a one-to-one map from `(m, r)` to `c`, so no other pair can
-rebuild `c`: an owner who answers "MISS" for a hit, or "16" for a board with 17 ship
-cells, is always caught. Revealing `r` leaks nothing new: it only opens this one
-ciphertext, whose value (HIT/MISS or 16) is public anyway, and every cell was encrypted
-with its own independent randomness.
+The Referee identifies the guesser by the connection a message arrives on, not by a name in the message.
 
 ## Who holds what
 
-_TODO: table of keys and ciphertexts per party._
+| Party | Generates | Holds | Sees |
+|---|---|---|---|
+| Alice | her key pair, her fleet | her private key, her plaintext board | her own board; public results |
+| Bob | his key pair, his fleet | his private key, his plaintext board | his own board; public results |
+| Referee | nothing secret | both public keys, both encrypted boards | ciphertexts, guesses, HIT/MISS, proofs `(m, r)` |
+| Network / logs | — | — | public keys, ciphertexts, guesses, HIT/MISS, proofs |
+
+Each player decrypts only ciphertexts derived from their own board: their fleet sum (16)
+and the cells guessed by the opponent. No private key, plaintext board, or unrevealed cell value ever leaves a player's process.
 
 ## Trust assumptions
 
-_TODO: honest-but-curious model, what the Referee is trusted for._
+- **Honest-but-curious Referee:** follows the protocol and only sends the owner the
+  ciphertext of the announced guess. It needs no key and is not trusted with any board.
+- **Players need not be trusted to report honestly:** every decryption is verified, so a
+  false HIT/MISS or a wrong fleet sum stops the game with "cheating detected".
+- Each player validates their own fleet in plaintext before encrypting it.
 
 ## Limitations
 
-_TODO._
+- A malicious Referee could send the owner a different cell's ciphertext and learn that
+  cell from the proof (the owner acts as a decryption oracle).
+- The sum check proves 16 ship cells in total, not that each cell is 0 or 1 or that ships
+  are straight. Guessed cells are checked to be 0 or 1 when revealed.
+- No TLS or authentication: the connection can be read or altered on the network. The default bind is `127.0.0.1`.
+- `simulate.py` runs all parties in one process and is not a secure boundary. Security
+  relies on the three separate processes.
+- Encrypting a board takes a few seconds with 2048-bit keys (pure-Python `phe`).
 
-## Example game transcript
+## Example game
 
-_TODO (milestone 7)._
+The full Referee transcript of a real 2048-bit game, recorded with `--xray`, is in
+[`docs/example-transcript.txt`](docs/example-transcript.txt). It contains only public information (no fleets or keys):
+
+```text
+Alice joined
+Bob joined
+Alice's encrypted board   sum check: 16 ✔ verified
+          1      2      3      4      5      6      7      8      9     10
+  A  469141 745570 388473 407611 510683 412138 356234 376187 281778 813122
+  ...
+Alice's encrypted board passed the sum check
+Bob's encrypted board passed the sum check
+Last shot   Alice → I3   stored 362914… × Enc(0) = sent 317415…   proof ✔
+Alice fires at I3: MISS
+Last shot   Bob → E8   stored 532517… × Enc(0) = sent 445871…   proof ✔
+Bob fires at E8: MISS
+Last shot   Alice → H3   stored 272289… × Enc(0) = sent 256071…   proof ✔
+Alice fires at H3: HIT
+...
+Bob fires at I7: HIT
+Bob sank the whole fleet and wins!
+```
+
+### Screenshots (live 2048-bit game, three terminals)
+
+**Start:** the Referee verifies both sum checks; each player sees only their own fleet.
+
+![Referee at the start](docs/screenshots/1-start-referee.jpg)
+![Alice at the start](docs/screenshots/1-start-alice.jpg)
+![Bob at the start](docs/screenshots/1-start-bob.jpg)
+
+**Mid-game:** the Referee's x-ray marks fired cells (last shot G2 highlighted) while the
+stored ciphertexts stay unchanged. Each player sees their own fleet and a fog-of-war view of
+the opponent.
+
+![Referee mid-game](docs/screenshots/2-midgame-referee.jpg)
+![Alice mid-game](docs/screenshots/2-midgame-alice.jpg)
+![Bob mid-game](docs/screenshots/2-midgame-bob.jpg)

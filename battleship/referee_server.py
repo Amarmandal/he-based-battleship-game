@@ -5,7 +5,7 @@ Run with:
     uv run python -m battleship.referee_server --xray     # also show what the Referee holds
 
 The server waits for two players, checks their encrypted boards, then runs the
-game. It reuses the milestone-4 Referee unchanged: each connected player is
+game. It reuses the Referee game engine unchanged: each connected player is
 wrapped in a RemotePlayer, which has the same name / public_key /
 encrypted_board / prove_decryption as a local Player, but answers decryption
 requests over the network.

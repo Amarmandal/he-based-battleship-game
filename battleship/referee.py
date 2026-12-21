@@ -8,8 +8,8 @@ The Referee never holds a private key or a plaintext board. It:
   5. records unique hits and misses and declares the winner immediately
 
 A "player" here is anything with: name, public_key, encrypted_board and
-prove_decryption(ciphertext). In milestone 4 that is a local Player object;
-in milestone 5 it will be a network connection with the same methods.
+prove_decryption(ciphertext): a local Player object (simulate.py) or a
+RemotePlayer network connection with the same methods (referee_server.py).
 
 The Referee also keeps an audit trail (decryptions, turns) of
 everything it checked. The --xray view draws from it; nothing in it is secret.

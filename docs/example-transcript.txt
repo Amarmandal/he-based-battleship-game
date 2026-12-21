@@ -1,0 +1,421 @@
+Referee listening on 127.0.0.1:5095. Waiting for two players...
+Alice joined
+Bob joined
+Checking both encrypted boards (verified sum check)...
+CRYPTO X-RAY · what the Referee holds (first 6 digits of each ciphertext)
+
+Alice's encrypted board   sum check: 16 ✔ verified
+          1      2      3      4      5      6      7      8      9     10
+  A  469141 745570 388473 407611 510683 412138 356234 376187 281778 813122
+  B  370779 371353 639376 216781 227185 146861 525649 875577 499638 140839
+  C  232334 287467 211035 313758 210988 372923 509961 170989 393994 134318
+  D  113728 332075 417412 194650 511850 302752 115247 347029 493009 222241
+  E  111239 152884 115840 432724 561710 317496 553431 532517 353123 285822
+  F  560879 438764 640761 395354 144490 496900 241911 459911 290755 120397
+  G  581632 134671 262476 109695 158285 311975 177411 226922 160249 301578
+  H  361920 219747 439046 169628 316246 494471 202987 909388 108710 523436
+  I  252812 424857 281250 138414 144643 491347 243637 494654 655515 350888
+  J  145422 328208 531761 152528 460760 176480 223573 148076 246009 497533
+
+Bob's encrypted board   sum check: 16 ✔ verified
+          1      2      3      4      5      6      7      8      9     10
+  A  265938 142947 282156 297574 173142 201184 344651 267500 176854 319762
+  B  317353 567135 262452 271475 147413 249632 192549 237268 198162 292157
+  C  195541 917089 314194 913763 265921 318952 224785 381726 200597 121684
+  D  174013 202375 246002 376972 905483 133185 528484 208687 303270 190192
+  E  272597 891316 119999 124454 179073 256865 210728 142111 140524 716876
+  F  162730 250646 104360 949056 821410 102062 276998 190180 109537 118312
+  G  212579 332409 170722 142594 198377 141019 106185 312474 342061 198231
+  H  350737 304585 272289 248242 106571 193698 380393 630949 272809 181630
+  I  365343 301152 362914 401750 203618 258539 338156 952281 148596 780840
+  J  376999 252846 282538 176389 209685 329958 349916 151222 465550 312110
+
+X = hit · o = miss
+Alice's encrypted board passed the sum check
+Bob's encrypted board passed the sum check
+Last shot   Alice → I3   stored 362914… × Enc(0) = sent 317415…   proof ✔
+Alice fires at I3: MISS
+Last shot   Bob → E8   stored 532517… × Enc(0) = sent 445871…   proof ✔
+Bob fires at E8: MISS
+Last shot   Alice → H3   stored 272289… × Enc(0) = sent 256071…   proof ✔
+Alice fires at H3: HIT
+Last shot   Bob → G10   stored 301578… × Enc(0) = sent 483545…   proof ✔
+Bob fires at G10: MISS
+Last shot   Alice → F2   stored 250646… × Enc(0) = sent 279955…   proof ✔
+Alice fires at F2: HIT
+Last shot   Bob → C5   stored 210988… × Enc(0) = sent 208324…   proof ✔
+Bob fires at C5: MISS
+Last shot   Alice → F9   stored 109537… × Enc(0) = sent 116917…   proof ✔
+Alice fires at F9: MISS
+Last shot   Bob → F5   stored 144490… × Enc(0) = sent 165119…   proof ✔
+Bob fires at F5: MISS
+Last shot   Alice → F5   stored 821410… × Enc(0) = sent 330518…   proof ✔
+Alice fires at F5: MISS
+Last shot   Bob → J6   stored 176480… × Enc(0) = sent 454484…   proof ✔
+Bob fires at J6: MISS
+Last shot   Alice → E8   stored 142111… × Enc(0) = sent 599649…   proof ✔
+Alice fires at E8: MISS
+Last shot   Bob → J9   stored 246009… × Enc(0) = sent 487077…   proof ✔
+Bob fires at J9: MISS
+Last shot   Alice → E10   stored 716876… × Enc(0) = sent 510574…   proof ✔
+Alice fires at E10: HIT
+Last shot   Bob → E1   stored 111239… × Enc(0) = sent 259070…   proof ✔
+Bob fires at E1: MISS
+Last shot   Alice → I8   stored 952281… × Enc(0) = sent 106002…   proof ✔
+Alice fires at I8: MISS
+Last shot   Bob → E5   stored 561710… × Enc(0) = sent 481445…   proof ✔
+Bob fires at E5: MISS
+Last shot   Alice → G10   stored 198231… × Enc(0) = sent 190202…   proof ✔
+Alice fires at G10: HIT
+Last shot   Bob → H4   stored 169628… × Enc(0) = sent 537997…   proof ✔
+Bob fires at H4: MISS
+Last shot   Alice → F4   stored 949056… × Enc(0) = sent 377668…   proof ✔
+Alice fires at F4: MISS
+Last shot   Bob → B6   stored 146861… × Enc(0) = sent 372722…   proof ✔
+Bob fires at B6: HIT
+Last shot   Alice → J1   stored 376999… × Enc(0) = sent 318249…   proof ✔
+Alice fires at J1: MISS
+Last shot   Bob → H9   stored 108710… × Enc(0) = sent 798740…   proof ✔
+Bob fires at H9: MISS
+Last shot   Alice → D8   stored 208687… × Enc(0) = sent 380536…   proof ✔
+Alice fires at D8: MISS
+Last shot   Bob → C4   stored 313758… × Enc(0) = sent 391189…   proof ✔
+Bob fires at C4: MISS
+Last shot   Alice → F3   stored 104360… × Enc(0) = sent 140683…   proof ✔
+Alice fires at F3: MISS
+Last shot   Bob → G8   stored 226922… × Enc(0) = sent 223384…   proof ✔
+Bob fires at G8: HIT
+Last shot   Alice → C8   stored 381726… × Enc(0) = sent 359667…   proof ✔
+Alice fires at C8: MISS
+Last shot   Bob → I3   stored 281250… × Enc(0) = sent 498593…   proof ✔
+Bob fires at I3: HIT
+Last shot   Alice → C9   stored 200597… × Enc(0) = sent 343042…   proof ✔
+Alice fires at C9: MISS
+Last shot   Bob → B8   stored 875577… × Enc(0) = sent 340862…   proof ✔
+Bob fires at B8: HIT
+Last shot   Alice → D5   stored 905483… × Enc(0) = sent 344543…   proof ✔
+Alice fires at D5: MISS
+Last shot   Bob → D1   stored 113728… × Enc(0) = sent 523084…   proof ✔
+Bob fires at D1: MISS
+Last shot   Alice → B10   stored 292157… × Enc(0) = sent 226061…   proof ✔
+Alice fires at B10: MISS
+Last shot   Bob → H2   stored 219747… × Enc(0) = sent 209402…   proof ✔
+Bob fires at H2: MISS
+Last shot   Alice → A10   stored 319762… × Enc(0) = sent 365818…   proof ✔
+Alice fires at A10: MISS
+Last shot   Bob → A6   stored 412138… × Enc(0) = sent 163209…   proof ✔
+Bob fires at A6: MISS
+Last shot   Alice → G3   stored 170722… × Enc(0) = sent 346519…   proof ✔
+Alice fires at G3: HIT
+Last shot   Bob → A1   stored 469141… × Enc(0) = sent 340900…   proof ✔
+Bob fires at A1: HIT
+Last shot   Alice → B1   stored 317353… × Enc(0) = sent 286753…   proof ✔
+Alice fires at B1: MISS
+Last shot   Bob → F3   stored 640761… × Enc(0) = sent 715237…   proof ✔
+Bob fires at F3: MISS
+Last shot   Alice → H4   stored 248242… × Enc(0) = sent 228692…   proof ✔
+Alice fires at H4: MISS
+Last shot   Bob → J7   stored 223573… × Enc(0) = sent 580951…   proof ✔
+Bob fires at J7: MISS
+Last shot   Alice → C2   stored 917089… × Enc(0) = sent 619665…   proof ✔
+Alice fires at C2: MISS
+Last shot   Bob → I4   stored 138414… × Enc(0) = sent 357858…   proof ✔
+Bob fires at I4: HIT
+Last shot   Alice → D10   stored 190192… × Enc(0) = sent 240271…   proof ✔
+Alice fires at D10: MISS
+Last shot   Bob → I9   stored 655515… × Enc(0) = sent 215927…   proof ✔
+Bob fires at I9: MISS
+Last shot   Alice → E9   stored 140524… × Enc(0) = sent 228087…   proof ✔
+Alice fires at E9: MISS
+Last shot   Bob → A5   stored 510683… × Enc(0) = sent 521556…   proof ✔
+Bob fires at A5: MISS
+Last shot   Alice → I5   stored 203618… × Enc(0) = sent 875859…   proof ✔
+Alice fires at I5: HIT
+Last shot   Bob → B5   stored 227185… × Enc(0) = sent 275454…   proof ✔
+Bob fires at B5: HIT
+Last shot   Alice → A3   stored 282156… × Enc(0) = sent 366136…   proof ✔
+Alice fires at A3: MISS
+Last shot   Bob → D3   stored 417412… × Enc(0) = sent 382476…   proof ✔
+Bob fires at D3: MISS
+Last shot   Alice → E7   stored 210728… × Enc(0) = sent 346946…   proof ✔
+Alice fires at E7: MISS
+Last shot   Bob → C8   stored 170989… × Enc(0) = sent 190987…   proof ✔
+Bob fires at C8: MISS
+Last shot   Alice → J2   stored 252846… × Enc(0) = sent 287156…   proof ✔
+Alice fires at J2: MISS
+Last shot   Bob → D2   stored 332075… × Enc(0) = sent 644446…   proof ✔
+Bob fires at D2: MISS
+Last shot   Alice → C3   stored 314194… × Enc(0) = sent 970350…   proof ✔
+Alice fires at C3: MISS
+Last shot   Bob → C3   stored 211035… × Enc(0) = sent 282051…   proof ✔
+Bob fires at C3: MISS
+Last shot   Alice → I7   stored 338156… × Enc(0) = sent 221386…   proof ✔
+Alice fires at I7: MISS
+Last shot   Bob → H10   stored 523436… × Enc(0) = sent 147207…   proof ✔
+Bob fires at H10: MISS
+Last shot   Alice → B6   stored 249632… × Enc(0) = sent 617440…   proof ✔
+Alice fires at B6: MISS
+Last shot   Bob → H7   stored 202987… × Enc(0) = sent 334076…   proof ✔
+Bob fires at H7: MISS
+Last shot   Alice → I2   stored 301152… × Enc(0) = sent 739666…   proof ✔
+Alice fires at I2: HIT
+Last shot   Bob → C6   stored 372923… × Enc(0) = sent 413167…   proof ✔
+Bob fires at C6: MISS
+Last shot   Alice → D4   stored 376972… × Enc(0) = sent 348099…   proof ✔
+Alice fires at D4: MISS
+Last shot   Bob → H1   stored 361920… × Enc(0) = sent 659469…   proof ✔
+Bob fires at H1: MISS
+Last shot   Alice → B4   stored 271475… × Enc(0) = sent 554945…   proof ✔
+Alice fires at B4: MISS
+Last shot   Bob → H3   stored 439046… × Enc(0) = sent 394591…   proof ✔
+Bob fires at H3: MISS
+Last shot   Alice → H5   stored 106571… × Enc(0) = sent 338675…   proof ✔
+Alice fires at H5: HIT
+Last shot   Bob → C10   stored 134318… × Enc(0) = sent 450116…   proof ✔
+Bob fires at C10: MISS
+Last shot   Alice → E5   stored 179073… × Enc(0) = sent 112135…   proof ✔
+Alice fires at E5: MISS
+Last shot   Bob → F7   stored 241911… × Enc(0) = sent 178142…   proof ✔
+Bob fires at F7: MISS
+Last shot   Alice → E4   stored 124454… × Enc(0) = sent 333917…   proof ✔
+Alice fires at E4: MISS
+Last shot   Bob → E4   stored 432724… × Enc(0) = sent 180885…   proof ✔
+Bob fires at E4: MISS
+Last shot   Alice → H1   stored 350737… × Enc(0) = sent 410195…   proof ✔
+Alice fires at H1: MISS
+Last shot   Bob → B1   stored 370779… × Enc(0) = sent 378605…   proof ✔
+Bob fires at B1: MISS
+Last shot   Alice → I9   stored 148596… × Enc(0) = sent 315434…   proof ✔
+Alice fires at I9: MISS
+Last shot   Bob → H8   stored 909388… × Enc(0) = sent 193692…   proof ✔
+Bob fires at H8: MISS
+Last shot   Alice → F6   stored 102062… × Enc(0) = sent 322779…   proof ✔
+Alice fires at F6: MISS
+Last shot   Bob → A3   stored 388473… × Enc(0) = sent 114900…   proof ✔
+Bob fires at A3: MISS
+Last shot   Alice → G5   stored 198377… × Enc(0) = sent 234933…   proof ✔
+Alice fires at G5: HIT
+Last shot   Bob → G2   stored 134671… × Enc(0) = sent 505883…   proof ✔
+Bob fires at G2: MISS
+Last shot   Alice → A7   stored 344651… × Enc(0) = sent 192144…   proof ✔
+Alice fires at A7: MISS
+Last shot   Bob → E2   stored 152884… × Enc(0) = sent 138079…   proof ✔
+Bob fires at E2: MISS
+Last shot   Alice → D7   stored 528484… × Enc(0) = sent 569791…   proof ✔
+Alice fires at D7: MISS
+Last shot   Bob → G3   stored 262476… × Enc(0) = sent 310576…   proof ✔
+Bob fires at G3: MISS
+Last shot   Alice → J9   stored 465550… × Enc(0) = sent 911951…   proof ✔
+Alice fires at J9: MISS
+Last shot   Bob → E3   stored 115840… × Enc(0) = sent 546340…   proof ✔
+Bob fires at E3: MISS
+Last shot   Alice → J5   stored 209685… × Enc(0) = sent 275230…   proof ✔
+Alice fires at J5: MISS
+Last shot   Bob → B10   stored 140839… × Enc(0) = sent 386119…   proof ✔
+Bob fires at B10: MISS
+Last shot   Alice → G2   stored 332409… × Enc(0) = sent 355530…   proof ✔
+Alice fires at G2: HIT
+Last shot   Bob → E7   stored 553431… × Enc(0) = sent 283053…   proof ✔
+Bob fires at E7: MISS
+Last shot   Alice → D3   stored 246002… × Enc(0) = sent 378154…   proof ✔
+Alice fires at D3: MISS
+Last shot   Bob → J10   stored 497533… × Enc(0) = sent 637602…   proof ✔
+Bob fires at J10: MISS
+Last shot   Alice → B5   stored 147413… × Enc(0) = sent 131497…   proof ✔
+Alice fires at B5: MISS
+Last shot   Bob → J3   stored 531761… × Enc(0) = sent 169355…   proof ✔
+Bob fires at J3: MISS
+Last shot   Alice → H10   stored 181630… × Enc(0) = sent 231713…   proof ✔
+Alice fires at H10: HIT
+Last shot   Bob → C2   stored 287467… × Enc(0) = sent 523451…   proof ✔
+Bob fires at C2: MISS
+Last shot   Alice → B7   stored 192549… × Enc(0) = sent 309523…   proof ✔
+Alice fires at B7: MISS
+Last shot   Bob → F10   stored 120397… × Enc(0) = sent 370693…   proof ✔
+Bob fires at F10: MISS
+Last shot   Alice → E6   stored 256865… × Enc(0) = sent 349808…   proof ✔
+Alice fires at E6: MISS
+Last shot   Bob → J2   stored 328208… × Enc(0) = sent 158266…   proof ✔
+Bob fires at J2: MISS
+Last shot   Alice → H8   stored 630949… × Enc(0) = sent 260066…   proof ✔
+Alice fires at H8: MISS
+Last shot   Bob → D8   stored 347029… × Enc(0) = sent 549063…   proof ✔
+Bob fires at D8: MISS
+Last shot   Alice → D6   stored 133185… × Enc(0) = sent 371852…   proof ✔
+Alice fires at D6: MISS
+Last shot   Bob → G1   stored 581632… × Enc(0) = sent 160564…   proof ✔
+Bob fires at G1: MISS
+Last shot   Alice → C7   stored 224785… × Enc(0) = sent 175249…   proof ✔
+Alice fires at C7: MISS
+Last shot   Bob → B2   stored 371353… × Enc(0) = sent 277348…   proof ✔
+Bob fires at B2: MISS
+Last shot   Alice → B8   stored 237268… × Enc(0) = sent 376465…   proof ✔
+Alice fires at B8: MISS
+Last shot   Bob → G4   stored 109695… × Enc(0) = sent 199201…   proof ✔
+Bob fires at G4: MISS
+Last shot   Alice → G7   stored 106185… × Enc(0) = sent 855881…   proof ✔
+Alice fires at G7: MISS
+Last shot   Bob → D6   stored 302752… × Enc(0) = sent 266343…   proof ✔
+Bob fires at D6: MISS
+Last shot   Alice → G4   stored 142594… × Enc(0) = sent 352103…   proof ✔
+Alice fires at G4: MISS
+Last shot   Bob → F8   stored 459911… × Enc(0) = sent 377961…   proof ✔
+Bob fires at F8: MISS
+Last shot   Alice → I10   stored 780840… × Enc(0) = sent 262450…   proof ✔
+Alice fires at I10: MISS
+Last shot   Bob → F4   stored 395354… × Enc(0) = sent 511917…   proof ✔
+Bob fires at F4: MISS
+Last shot   Alice → E3   stored 119999… × Enc(0) = sent 196104…   proof ✔
+Alice fires at E3: MISS
+Last shot   Bob → D4   stored 194650… × Enc(0) = sent 180697…   proof ✔
+Bob fires at D4: MISS
+Last shot   Alice → A1   stored 265938… × Enc(0) = sent 328569…   proof ✔
+Alice fires at A1: MISS
+Last shot   Bob → A4   stored 407611… × Enc(0) = sent 169149…   proof ✔
+Bob fires at A4: MISS
+Last shot   Alice → D2   stored 202375… × Enc(0) = sent 141525…   proof ✔
+Alice fires at D2: MISS
+Last shot   Bob → G9   stored 160249… × Enc(0) = sent 162055…   proof ✔
+Bob fires at G9: MISS
+Last shot   Alice → I4   stored 401750… × Enc(0) = sent 253632…   proof ✔
+Alice fires at I4: MISS
+Last shot   Bob → B7   stored 525649… × Enc(0) = sent 381433…   proof ✔
+Bob fires at B7: HIT
+Last shot   Alice → E1   stored 272597… × Enc(0) = sent 137358…   proof ✔
+Alice fires at E1: MISS
+Last shot   Bob → G6   stored 311975… × Enc(0) = sent 291571…   proof ✔
+Bob fires at G6: HIT
+Last shot   Alice → C10   stored 121684… × Enc(0) = sent 376652…   proof ✔
+Alice fires at C10: MISS
+Last shot   Bob → I6   stored 491347… × Enc(0) = sent 172238…   proof ✔
+Bob fires at I6: HIT
+Last shot   Alice → C6   stored 318952… × Enc(0) = sent 361560…   proof ✔
+Alice fires at C6: MISS
+Last shot   Bob → E6   stored 317496… × Enc(0) = sent 326242…   proof ✔
+Bob fires at E6: MISS
+Last shot   Alice → F7   stored 276998… × Enc(0) = sent 350618…   proof ✔
+Alice fires at F7: MISS
+Last shot   Bob → A8   stored 376187… × Enc(0) = sent 407224…   proof ✔
+Bob fires at A8: MISS
+Last shot   Alice → E2   stored 891316… × Enc(0) = sent 102402…   proof ✔
+Alice fires at E2: HIT
+Last shot   Bob → D9   stored 493009… × Enc(0) = sent 434194…   proof ✔
+Bob fires at D9: MISS
+Last shot   Alice → J8   stored 151222… × Enc(0) = sent 332961…   proof ✔
+Alice fires at J8: HIT
+Last shot   Bob → D7   stored 115247… × Enc(0) = sent 341252…   proof ✔
+Bob fires at D7: HIT
+Last shot   Alice → A4   stored 297574… × Enc(0) = sent 253057…   proof ✔
+Alice fires at A4: MISS
+Last shot   Bob → A7   stored 356234… × Enc(0) = sent 393772…   proof ✔
+Bob fires at A7: MISS
+Last shot   Alice → D1   stored 174013… × Enc(0) = sent 132981…   proof ✔
+Alice fires at D1: MISS
+Last shot   Bob → I8   stored 494654… × Enc(0) = sent 370215…   proof ✔
+Bob fires at I8: MISS
+Last shot   Alice → J4   stored 176389… × Enc(0) = sent 230024…   proof ✔
+Alice fires at J4: MISS
+Last shot   Bob → J8   stored 148076… × Enc(0) = sent 127999…   proof ✔
+Bob fires at J8: MISS
+Last shot   Alice → A5   stored 173142… × Enc(0) = sent 613346…   proof ✔
+Alice fires at A5: MISS
+Last shot   Bob → C9   stored 393994… × Enc(0) = sent 280387…   proof ✔
+Bob fires at C9: MISS
+Last shot   Alice → A8   stored 267500… × Enc(0) = sent 188871…   proof ✔
+Alice fires at A8: MISS
+Last shot   Bob → H6   stored 494471… × Enc(0) = sent 167755…   proof ✔
+Bob fires at H6: MISS
+Last shot   Alice → A9   stored 176854… × Enc(0) = sent 603448…   proof ✔
+Alice fires at A9: MISS
+Last shot   Bob → I5   stored 144643… × Enc(0) = sent 431705…   proof ✔
+Bob fires at I5: HIT
+Last shot   Alice → G8   stored 312474… × Enc(0) = sent 272473…   proof ✔
+Alice fires at G8: MISS
+Last shot   Bob → C7   stored 509961… × Enc(0) = sent 393931…   proof ✔
+Bob fires at C7: HIT
+Last shot   Alice → A2   stored 142947… × Enc(0) = sent 126111…   proof ✔
+Alice fires at A2: MISS
+Last shot   Bob → F6   stored 496900… × Enc(0) = sent 422745…   proof ✔
+Bob fires at F6: MISS
+Last shot   Alice → C1   stored 195541… × Enc(0) = sent 163923…   proof ✔
+Alice fires at C1: MISS
+Last shot   Bob → B4   stored 216781… × Enc(0) = sent 212594…   proof ✔
+Bob fires at B4: MISS
+Last shot   Alice → I6   stored 258539… × Enc(0) = sent 800847…   proof ✔
+Alice fires at I6: MISS
+Last shot   Bob → A2   stored 745570… × Enc(0) = sent 323116…   proof ✔
+Bob fires at A2: HIT
+Last shot   Alice → F1   stored 162730… × Enc(0) = sent 738420…   proof ✔
+Alice fires at F1: MISS
+Last shot   Bob → F2   stored 438764… × Enc(0) = sent 146501…   proof ✔
+Bob fires at F2: MISS
+Last shot   Alice → H7   stored 380393… × Enc(0) = sent 223872…   proof ✔
+Alice fires at H7: MISS
+Last shot   Bob → A9   stored 281778… × Enc(0) = sent 552520…   proof ✔
+Bob fires at A9: MISS
+Last shot   Alice → A6   stored 201184… × Enc(0) = sent 246728…   proof ✔
+Alice fires at A6: MISS
+Last shot   Bob → B3   stored 639376… × Enc(0) = sent 197310…   proof ✔
+Bob fires at B3: MISS
+Last shot   Alice → G9   stored 342061… × Enc(0) = sent 296570…   proof ✔
+Alice fires at G9: MISS
+Last shot   Bob → G7   stored 177411… × Enc(0) = sent 197820…   proof ✔
+Bob fires at G7: HIT
+Last shot   Alice → B2   stored 567135… × Enc(0) = sent 860564…   proof ✔
+Alice fires at B2: MISS
+Last shot   Bob → J4   stored 152528… × Enc(0) = sent 328894…   proof ✔
+Bob fires at J4: MISS
+Last shot   Alice → B9   stored 198162… × Enc(0) = sent 382958…   proof ✔
+Alice fires at B9: MISS
+Last shot   Bob → D10   stored 222241… × Enc(0) = sent 372179…   proof ✔
+Bob fires at D10: MISS
+Last shot   Alice → D9   stored 303270… × Enc(0) = sent 376543…   proof ✔
+Alice fires at D9: MISS
+Last shot   Bob → C1   stored 232334… × Enc(0) = sent 508136…   proof ✔
+Bob fires at C1: MISS
+Last shot   Alice → J7   stored 349916… × Enc(0) = sent 136726…   proof ✔
+Alice fires at J7: HIT
+Last shot   Bob → G5   stored 158285… × Enc(0) = sent 455225…   proof ✔
+Bob fires at G5: MISS
+Last shot   Alice → B3   stored 262452… × Enc(0) = sent 246508…   proof ✔
+Alice fires at B3: MISS
+Last shot   Bob → E10   stored 285822… × Enc(0) = sent 483251…   proof ✔
+Bob fires at E10: MISS
+Last shot   Alice → J3   stored 282538… × Enc(0) = sent 131958…   proof ✔
+Alice fires at J3: MISS
+Last shot   Bob → H5   stored 316246… × Enc(0) = sent 357064…   proof ✔
+Bob fires at H5: MISS
+Last shot   Alice → H9   stored 272809… × Enc(0) = sent 353955…   proof ✔
+Alice fires at H9: MISS
+CRYPTO X-RAY · what the Referee holds (first 6 digits of each ciphertext)
+
+Alice's encrypted board   sum check: 16 ✔ verified
+          1      2      3      4      5      6      7      8      9     10
+  A X469141X745570o388473o407611o510683o412138o356234o376187o281778 813122
+  B o370779o371353o639376o216781X227185X146861X525649X875577 499638o140839
+  C o232334o287467o211035o313758o210988o372923X509961o170989o393994o134318
+  D o113728o332075o417412o194650 511850o302752X115247o347029o493009o222241
+  E o111239o152884o115840o432724o561710o317496o553431o532517 353123o285822
+  F  560879o438764o640761o395354o144490o496900o241911o459911 290755o120397
+  G o581632o134671o262476o109695o158285X311975X177411X226922o160249o301578
+  H o361920o219747o439046o169628o316246o494471o202987o909388o108710o523436
+  I  252812 424857X281250X138414X144643X491347X243637o494654o655515 350888
+  J  145422o328208o531761o152528 460760o176480o223573o148076o246009o497533
+
+Bob's encrypted board   sum check: 16 ✔ verified
+          1      2      3      4      5      6      7      8      9     10
+  A o265938o142947o282156o297574o173142o201184o344651o267500o176854o319762
+  B o317353o567135o262452o271475o147413o249632o192549o237268o198162o292157
+  C o195541o917089o314194 913763 265921o318952o224785o381726o200597o121684
+  D o174013o202375o246002o376972o905483o133185o528484o208687o303270o190192
+  E o272597X891316o119999o124454o179073o256865o210728o142111o140524X716876
+  F o162730X250646o104360o949056o821410o102062o276998 190180o109537 118312
+  G  212579X332409X170722o142594X198377 141019o106185o312474o342061X198231
+  H o350737 304585X272289o248242X106571 193698o380393o630949o272809X181630
+  I  365343X301152o362914o401750X203618o258539o338156o952281o148596o780840
+  J o376999o252846o282538o176389o209685 329958X349916X151222o465550 312110
+
+Last shot   Bob → I7   stored 243637… × Enc(0) = sent 416154…   proof ✔
+X = hit · o = miss
+Bob fires at I7: HIT
+Bob sank the whole fleet and wins!

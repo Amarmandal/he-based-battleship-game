@@ -6,8 +6,8 @@ Run with:
 
 IMPORTANT: everything here runs in ONE Python process, so this is NOT a secure
 boundary: the Referee and both players share memory. It only proves the game
-logic and the crypto work together. Milestone 5 separates them into three
-processes that talk over sockets.
+logic and the crypto work together. referee_server.py and player_client.py
+separate them into three processes that talk over sockets.
 """
 
 import argparse
