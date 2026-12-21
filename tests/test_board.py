@@ -32,8 +32,8 @@ def make_valid_fleet() -> list[Ship]:
         Ship(row=0, col=0, length=5, horizontal=True),
         Ship(row=2, col=0, length=4, horizontal=True),
         Ship(row=4, col=0, length=3, horizontal=False),
-        Ship(row=9, col=8, length=2, horizontal=True),
         Ship(row=7, col=9, length=2, horizontal=False),
+        Ship(row=9, col=8, length=2, horizontal=True),
     ]
 
 

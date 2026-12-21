@@ -54,7 +54,7 @@ Paillier is **additively homomorphic**:
 | Operation on ciphertexts | Effect on plaintexts | Used for |
 |---|---|---|
 | `Enc(a) · Enc(b) mod n²` | `a + b` | sum check, rerandomization |
-| `Enc(a)^k mod n²` | `k · a` | (verifiable decryption, milestone 3) |
+| `Enc(a)^k mod n²` | `k · a` | (not needed by the core protocol) |
 
 **1. Board encryption (owner).** The 10×10 board is a grid of 0 (water) and 1 (ship).
 The owner encrypts every cell separately with a fresh random `r`, giving 100 ciphertexts.
@@ -77,7 +77,23 @@ ciphertext and adds a fresh `Enc(0)`:
 unchanged but the ciphertext cannot be linked to the stored one. The owner decrypts
 it: 1 = HIT, 0 = MISS. The whole board is never decrypted.
 
-_TODO (milestone 3): verifiable decryption._
+**4. Verifiable decryption (owner proves, Referee checks).** Only the owner can decrypt,
+so without extra care the Referee would have to trust the owner's word. Instead, every
+decryption (each guess result and the sum check) comes with a proof:
+
+1. The owner decrypts `c` to get `m`, then recovers the randomness `r` inside `c`:
+   - strip the message: `c · ((1+n)^m)⁻¹ mod n² = rⁿ mod n²`
+   - reduce mod `n` and take the n-th root with `d = n⁻¹ mod φ(n)`: `r = (rⁿ)ᵈ mod n`
+     (the same idea as RSA decryption with exponent `e = n`; it needs the secret `φ(n)`).
+2. The owner sends `(m, r)` to the Referee.
+3. The Referee recomputes `(1+n)^m · rⁿ mod n²` with the **public key** and accepts only
+   if it equals `c`.
+
+Paillier encryption is a one-to-one map from `(m, r)` to `c`, so no other pair can
+rebuild `c`: an owner who answers "MISS" for a hit, or "16" for a board with 17 ship
+cells, is always caught. Revealing `r` leaks nothing new: it only opens this one
+ciphertext, whose value (HIT/MISS or 16) is public anyway, and every cell was encrypted
+with its own independent randomness.
 
 ## Who holds what
 
