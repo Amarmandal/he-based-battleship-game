@@ -30,7 +30,15 @@ _TODO (milestone 5): start the Referee and two players in three terminals._
 
 ## Game rules
 
-_TODO (milestone 1): board size, fleet, placement rules, turns, winning._
+- Each player has their own **10×10 board**.
+- The fleet is **five ships of length 5, 4, 3, 2 and 2** (16 ship cells in total).
+- Ships are **straight** (horizontal or vertical), **fully on the board** and **never overlap**.
+  Ships may touch each other.
+- Fleets are placed **randomly** using the operating system's secure randomness
+  (`random.SystemRandom`), and checked against the rules before the board is encrypted.
+  The player sees their own fleet; nobody else does.
+- Players take turns guessing one cell of the opponent's board and learn only **HIT** or **MISS**.
+- The first player to hit all **16** ship cells of the opponent wins.
 
 ## Design
 
