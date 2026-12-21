@@ -39,10 +39,50 @@ uv run python -m battleship.player_client --name Alice
 uv run python -m battleship.player_client --name Bob
 ```
 
-Each player sees their own randomly placed fleet, then types targets such as `D8`
-(rows A–J, columns 1–10). Encrypting a board with 2048-bit keys takes a few seconds.
-Options: `--host` / `--port` (default `127.0.0.1:5050`), and `--key-bits` on the client
-(e.g. `--key-bits 512` for a quick demo; real games use 2048).
+Each player is shown a randomly placed fleet and can keep it (`y` / Enter) or reshuffle
+(`r`). Only then is the board encrypted (a few seconds with 2048-bit keys) and sent to
+the Referee. Players then type targets such as `D8` (rows A–J, columns 1–10).
+
+After every shot each player sees two grids side by side:
+
+- **Your fleet:** `#` your ships, `X` your ships that were hit, `o` the opponent's misses.
+- **Opponent's waters (fog of war):** `~` unknown, `X` your hits, `o` your misses.
+  This grid is built only from the public HIT/MISS results, so it never shows more than
+  the rules allow.
+
+Colors are used in a real terminal and switched off automatically when output is
+redirected to a file or the `NO_COLOR` environment variable is set.
+
+### Crypto x-ray (what the Referee actually sees)
+
+Start the Referee with `--xray` to see both encrypted boards exactly as the Referee
+stores them (the first 6 digits of every ciphertext), redrawn after every turn:
+
+```bash
+uv run python -m battleship.referee_server --xray
+```
+
+```text
+CRYPTO X-RAY · what the Referee holds (first 6 digits of each ciphertext)
+
+Bob's encrypted board   sum check: 16 ✔ verified
+          1      2      3      4      5      6      7      8      9     10
+  A  800076 826646 263651 905879 435746 228782 863156 595186 250378 821012
+  B X706442 631574 185993 772271 348056 436275 411218 896655 267483 689145
+  ...
+Last shot   Alice → B1   stored 706442… × Enc(0) = sent 805152…   proof ✔
+```
+
+- Ship cells (`Enc(1)`) and water cells (`Enc(0)`) look alike: without the private key
+  there is no way to tell them apart.
+- A guess never changes a stored ciphertext. The Referee sends a **new**, rerandomized
+  ciphertext (`stored × Enc(0)`), so fired cells are only **highlighted** (red = hit,
+  grey = miss; the last shot gets a solid highlight: red for a hit, light for a miss). In plain-text output they are marked `X` / `o`.
+- Every decryption proof is checked (`proof ✔`).
+
+The x-ray shows only what the Referee already holds, plus the public guesses and results,
+so it reveals nothing new. When the output is redirected to a file it prints the full
+view at the start and the end, and one "Last shot" line per turn in between.
 
 ### Network protocol
 
