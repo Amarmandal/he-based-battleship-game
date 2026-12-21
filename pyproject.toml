@@ -1,0 +1,27 @@
+[project]
+name = "he-battleship"
+version = "0.1.0"
+description = "Two-player Battleship where each board is protected with Paillier homomorphic encryption"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "phe>=1.5.0",
+]
+
+# How the project is built/installed. uv_build is uv's own lightweight backend.
+[build-system]
+requires = ["uv_build>=0.9.26,<0.10"]
+build-backend = "uv_build"
+
+# Our code lives in ./battleship (not ./src/battleship), so tell the backend where to look.
+[tool.uv.build-backend]
+module-name = "battleship"
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
