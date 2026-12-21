@@ -42,7 +42,28 @@ _TODO (milestone 5): start the Referee and two players in three terminals._
 
 ## Design
 
-_TODO: components (Referee, Player), message flow for one turn._
+| Module | Role |
+|---|---|
+| `board.py` | Plaintext board, fleet rules, secure random placement |
+| `he_board.py` | Paillier keys, encrypted board, sum check, rerandomized hit evaluation |
+| `verifiable.py` | Owner proves a decryption `(m, r)`; Referee checks it with the public key |
+| `player.py` | Holds one player's plaintext board and private key; answers decryption requests |
+| `referee.py` | Game engine: turns, guess validation, hit/miss records, winner; public keys and ciphertexts only |
+| `simulate.py` | Local, single-process simulation of a full game |
+
+**One turn (Alice attacks Bob):**
+
+1. The Referee rejects the guess, *without consuming the turn*, if the game is over,
+   it is not Alice's turn, the cell is off the board, or Alice already guessed it.
+2. The Referee computes `c = EncBob[row][col] · EncBob(0)` (rerandomized).
+3. Bob decrypts `c` and returns `(m, r)`; the Referee verifies `Enc(m, r) == c`.
+4. The Referee records HIT (`m = 1`) or MISS (`m = 0`) and announces only that.
+5. On Alice's 16th unique hit she wins immediately; otherwise the turn passes to Bob.
+
+**Local simulation.** `uv run python -m battleship.simulate` plays a full game between
+two computer players (add `--key-bits 512` for a fast demo). All parties run in one
+Python process and share memory, so the simulation is **not a secure boundary**; it only
+demonstrates that the game logic and cryptography work together.
 
 ## Cryptographic protocol
 
