@@ -10,16 +10,23 @@ The Referee never holds a private key or a plaintext board. It:
 A "player" here is anything with: name, public_key, encrypted_board and
 prove_decryption(ciphertext). In milestone 4 that is a local Player object;
 in milestone 5 it will be a network connection with the same methods.
+
+The Referee also keeps an audit trail (decryptions, turns) of
+everything it checked. The --xray view draws from it; nothing in it is secret.
 """
 
 from dataclasses import dataclass
 
 from battleship.board import TOTAL_SHIP_CELLS, is_in_bounds
 from battleship.coordinates import format_coordinate
-from battleship.verifiable import verify_decryption
+from battleship.verifiable import DecryptionProof, verify_decryption
 
 HIT = "HIT"
 MISS = "MISS"
+
+# Why the Referee asked for a decryption.
+SUM_CHECK = "sum check"
+GUESS = "guess"
 
 
 class InvalidGuess(ValueError):
@@ -28,6 +35,17 @@ class InvalidGuess(ValueError):
 
 class CheatingDetected(Exception):
     """A player's decryption proof failed, or their board failed the sum check."""
+
+
+@dataclass(frozen=True)
+class DecryptionRecord:
+    """One decryption the Referee asked for and checked."""
+
+    owner: str
+    purpose: str  # SUM_CHECK or GUESS
+    ciphertext: int  # exactly what the Referee sent
+    proof: DecryptionProof
+    verified: bool
 
 
 @dataclass(frozen=True)
@@ -55,6 +73,10 @@ class Referee:
         # Public log: coordinates and HIT/MISS only. Never keys, boards or randomness.
         self.log = []
 
+        # Audit trail of what the Referee checked (used by the --xray view).
+        self.decryptions = []  # every DecryptionRecord, in order
+        self.turns = []  # every valid TurnResult, in order
+
     # ---------- helpers ----------
 
     @property
@@ -65,10 +87,12 @@ class Referee:
     def opponent(self):
         return self.players[1 - self.current_index]
 
-    def _decrypt_with_proof(self, owner, ciphertext: int) -> int:
+    def _decrypt_with_proof(self, owner, ciphertext: int, purpose: str) -> int:
         """Ask the owner to decrypt, check their proof, and return the verified value."""
         proof = owner.prove_decryption(ciphertext)
-        if not verify_decryption(owner.public_key, ciphertext, proof):
+        verified = verify_decryption(owner.public_key, ciphertext, proof)
+        self.decryptions.append(DecryptionRecord(owner.name, purpose, ciphertext, proof, verified))
+        if not verified:
             raise CheatingDetected(f"{owner.name} gave a false decryption proof")
         return proof.value
 
@@ -78,7 +102,7 @@ class Referee:
         """Verified sum check for both players: each encrypted board must hold 16 ship cells."""
         for player in self.players:
             encrypted_sum = player.encrypted_board.encrypted_sum().ciphertext()
-            ship_cells = self._decrypt_with_proof(player, encrypted_sum)
+            ship_cells = self._decrypt_with_proof(player, encrypted_sum, SUM_CHECK)
             if ship_cells != TOTAL_SHIP_CELLS:
                 raise CheatingDetected(
                     f"{player.name}'s encrypted board has {ship_cells} ship cells, "
@@ -105,7 +129,7 @@ class Referee:
         ciphertext = defender.encrypted_board.evaluate_guess(row, col).ciphertext()
 
         # 3. The defender decrypts and proves; we verify.
-        value = self._decrypt_with_proof(defender, ciphertext)
+        value = self._decrypt_with_proof(defender, ciphertext, GUESS)
         if value not in (0, 1):
             raise CheatingDetected(f"{defender.name}'s board cell decrypted to {value}, not 0 or 1")
 
@@ -126,4 +150,6 @@ class Referee:
         else:
             self.current_index = 1 - self.current_index
 
-        return TurnResult(attacker_name, row, col, outcome, self.winner)
+        result = TurnResult(attacker_name, row, col, outcome, self.winner)
+        self.turns.append(result)
+        return result

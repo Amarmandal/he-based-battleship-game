@@ -2,6 +2,7 @@
 
 Run with:
     uv run python -m battleship.referee_server            # listens on 127.0.0.1:5050
+    uv run python -m battleship.referee_server --xray     # also show what the Referee holds
 
 The server waits for two players, checks their encrypted boards, then runs the
 game. It reuses the milestone-4 Referee unchanged: each connected player is
@@ -35,6 +36,7 @@ from battleship.protocol import (
 )
 from battleship.referee import CheatingDetected, InvalidGuess, Referee, TurnResult
 from battleship.verifiable import DecryptionProof
+from battleship.xray import XrayView
 
 class RemotePlayer:
     """A player on the other end of a socket, seen through the Referee's eyes."""
@@ -127,7 +129,7 @@ def show_new_log_lines(referee: Referee, already_shown: int, show) -> int:
     return len(referee.log)
 
 
-def run_referee(listener: socket.socket, show=print) -> Referee | None:
+def run_referee(listener: socket.socket, show=print, xray: bool = False) -> Referee | None:
     """Run one complete game on an already-listening socket."""
     players = []
     while len(players) < 2:
@@ -137,10 +139,17 @@ def run_referee(listener: socket.socket, show=print) -> Referee | None:
             show(f"{player.name} joined")
 
     referee = Referee(players[0], players[1])
+    xray_view = XrayView(referee) if xray else None
     shown = 0
+    boards_checked = False
     try:
         show("Checking both encrypted boards (verified sum check)...")
-        referee.check_boards()
+        try:
+            referee.check_boards()
+        finally:
+            if xray_view:
+                xray_view.show(show)
+        boards_checked = True
         shown = show_new_log_lines(referee, shown, show)
 
         while referee.winner is None:
@@ -148,11 +157,15 @@ def run_referee(listener: socket.socket, show=print) -> Referee | None:
             defender.connection.send({"type": WAIT, "attacker": attacker.name})
             result = receive_valid_guess(referee, attacker)
             broadcast(players, result_message(result))
+            if xray_view:
+                xray_view.show(show, game_over=referee.winner is not None)
             shown = show_new_log_lines(referee, shown, show)
 
         broadcast(players, {"type": GAME_OVER, "winner": referee.winner, "reason": "all ships sunk"})
 
     except CheatingDetected as error:
+        if xray_view and boards_checked:
+            xray_view.show(show, game_over=True)  # a lie during play: show the failed proof
         show(f"Game stopped: {error}")
         broadcast(players, {"type": GAME_OVER, "winner": None, "reason": f"cheating detected: {error}"})
     except (ConnectionClosed, ValueError):  # ValueError covers a line that is not valid JSON
@@ -169,11 +182,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run the homomorphic Battleship Referee.")
     parser.add_argument("--host", default=DEFAULT_HOST)
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
+    parser.add_argument("--xray", action="store_true", help="show the ciphertexts and proofs the Referee handles")
     args = parser.parse_args()
 
     with socket.create_server((args.host, args.port)) as listener:
         print(f"Referee listening on {args.host}:{args.port}. Waiting for two players...")
-        run_referee(listener)
+        run_referee(listener, xray=args.xray)
 
 
 if __name__ == "__main__":

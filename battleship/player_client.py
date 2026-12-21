@@ -12,8 +12,8 @@ encrypted board, guesses, and decryption proofs.
 import argparse
 import socket
 
-from battleship.board import BOARD_SIZE, Board
-from battleship.coordinates import ROW_LETTERS, format_coordinate, parse_coordinate
+from battleship.console_ui import GameView, choose_fleet, describe, legend
+from battleship.coordinates import parse_coordinate
 from battleship.he_board import DEFAULT_KEY_BITS
 from battleship.player import Player
 from battleship.protocol import (
@@ -21,12 +21,10 @@ from battleship.protocol import (
     DEFAULT_PORT,
     DECRYPT_REQUEST,
     DECRYPTION_PROOF,
-    ERROR,
     GAME_OVER,
     GUESS,
     HELLO,
     RESULT,
-    WAIT,
     WELCOME,
     YOUR_TURN,
     Connection,
@@ -83,33 +81,20 @@ def ask_for_guess() -> tuple[int, int]:
             print(f"  {error}")
 
 
-def describe(message: dict, my_name: str) -> str:
-    """Turn a Referee message into one line of text for the console."""
-    kind = message["type"]
-    if kind == WELCOME:
-        return "Registered with the Referee. Waiting for the game to start..."
-    if kind == WAIT:
-        return f"Waiting for {message['attacker']} to fire..."
-    if kind == ERROR:
-        return f"Not accepted: {message['reason']} (still your turn)"
-    if kind == RESULT:
-        cell = format_coordinate(message["row"], message["col"])
-        who = "You" if message["attacker"] == my_name else message["attacker"]
-        return f"{who} fired at {cell}: {message['outcome']}"
-    if kind == GAME_OVER:
-        if message["winner"] is None:
-            return f"Game over: {message['reason']}"
-        if message["winner"] == my_name:
-            return "Game over: you sank the whole fleet. You win!"
-        return f"Game over: {message['winner']} wins."
-    return str(message)
+def make_console_display(view: GameView):
+    """Return the show(message) function used during the game."""
 
+    def show(message: dict) -> None:
+        if message["type"] == WELCOME:
+            print(legend(view.use_color))
+            print(view.render())
+        if message["type"] == RESULT:
+            view.record_result(message)
+            print()
+            print(view.render())
+        print(describe(message, view.my_name))
 
-def print_own_board(board: Board) -> None:
-    print("   " + " ".join(f"{col + 1:>2}" for col in range(BOARD_SIZE)))
-    for row in range(BOARD_SIZE):
-        cells = " ".join(" #" if board.grid[row][col] else " ." for col in range(BOARD_SIZE))
-        print(f" {ROW_LETTERS[row]} {cells}")
+    return show
 
 
 def main() -> None:
@@ -120,17 +105,16 @@ def main() -> None:
     parser.add_argument("--key-bits", type=int, default=DEFAULT_KEY_BITS)
     args = parser.parse_args()
 
-    board = Board.random()
-    print(f"Your fleet, {args.name} (only you can see this):")
-    print_own_board(board)
+    board = choose_fleet(args.name)
 
     print(f"Generating a {args.key_bits}-bit key and encrypting your board (a few seconds)...")
     player = Player(args.name, board, args.key_bits)
+    view = GameView(args.name, board)
 
     sock = socket.create_connection((args.host, args.port))
     connection = Connection(sock)
     try:
-        play_game(connection, player, ask_for_guess, lambda message: print(describe(message, args.name)))
+        play_game(connection, player, ask_for_guess, make_console_display(view))
     finally:
         connection.close()
 
